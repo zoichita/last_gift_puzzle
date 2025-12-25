@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime Word Puzzle</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 { color: #facc15; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 35px);
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.cell {
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #334155;
+  font-weight: bold;
+  font-size: 16px;
+  user-select: none;
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.inputs input {
+  padding: 8px;
+  width: 120px;
+  text-transform: uppercase;
+  font-weight: bold;
+  text-align: center;
+  border-radius: 5px;
+  border: none;
+  outline: none;
+}
+
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #facc15;
+  color: #0f172a;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#final-msg {
+  display: none;
+  margin-top: 20px;
+  font-size: 1.2em;
+  color: #22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 Anime Word Puzzle 🎄</h1>
+<p>Βρες τις 6 λέξεις κρυμμένες στο grid και συμπλήρωσε τα κουτάκια.</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="inputs">
+  <input id="word1" placeholder="Λέξη">
+  <input id="word2" placeholder="Λέξη">
+  <input id="word3" placeholder="Λέξη">
+  <input id="word4" placeholder="Λέξη">
+  <input id="word5" placeholder="Λέξη">
+  <input id="word6" placeholder="Λέξη">
+</div>
+
+<button onclick="checkPuzzle()">Υποβολή</button>
+
+<div id="final-msg">
+🏆 Συγχαρητήρια! Το τελευταίο δώρο βρίσκεται στο **στολίδι στο δέντρο**! 🎁
+</div>
+
+<script>
+/* ====== ΡΥΘΜΙΣΕΙΣ ====== */
+const size = 10;
+const answers = ["PLUNDERER", "LUFFY", "ICHIGO", "NARUTO", "EREN", "DEKU"];
+
+/* ====== GRID ====== */
+const grid = Array(size * size).fill("");
+
+const directions = [
+  { x: 1, y: 0 },   // →
+  { x: 0, y: 1 },   // ↓
+  { x: 1, y: 1 }    // ↘
+];
+
+function canPlace(word, x, y, dir) {
+  for (let i = 0; i < word.length; i++) {
+    const nx = x + dir.x * i;
+    const ny = y + dir.y * i;
+    if (nx < 0 || nx >= size || ny < 0 || ny >= size) return false;
+    const index = ny * size + nx;
+    if (grid[index] !== "" && grid[index] !== word[i]) return false;
+  }
+  return true;
+}
+
+function placeWord(word) {
+  let placed = false;
+  while (!placed) {
+    const dir = directions[Math.floor(Math.random() * directions.length)];
+    const x = Math.floor(Math.random() * size);
+    const y = Math.floor(Math.random() * size);
+    if (canPlace(word, x, y, dir)) {
+      for (let i = 0; i < word.length; i++) {
+        const nx = x + dir.x * i;
+        const ny = y + dir.y * i;
+        grid[ny * size + nx] = word[i];
+      }
+      placed = true;
+    }
+  }
+}
+
+answers.forEach(placeWord);
+
+// Γέμισμα κενών
+for (let i = 0; i < grid.length; i++) {
+  if (grid[i] === "") {
+    grid[i] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+  }
+}
+
+// Εμφάνιση grid
+const gridDiv = document.getElementById("grid");
+grid.forEach(letter => {
+  const cell = document.createElement("div");
+  cell.className = "cell";
+  cell.textContent = letter;
+  gridDiv.appendChild(cell);
+});
+
+/* ====== ΕΛΕΓΧΟΣ ΧΩΡΙΣ ΣΕΙΡΑ ====== */
+function checkPuzzle() {
+  const userWords = [];
+
+  for (let i = 1; i <= 6; i++) {
+    const val = document.getElementById(`word${i}`).value.trim().toUpperCase();
+    if (val !== "") userWords.push(val);
+  }
+
+  const allCorrect =
+    userWords.length === answers.length &&
+    answers.every(word => userWords.includes(word));
+
+  if (allCorrect) {
+    document.getElementById("final-msg").style.display = "block";
+  } else {
+    alert("❌ Κάποια λέξη είναι λάθος ή λείπει. Δοκίμασε ξανά!");
+  }
+}
+</script>
+
+</body>
+</html>
+
